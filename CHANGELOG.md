@@ -10,6 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The pages are rendered by `docs/render_page.jl`, and Weave leaves the project.** Weave and
+  GeometricSolvers, which GeometricIntegrators 0.21 requires, do not resolve in one environment,
+  and the pages are built in the package's root environment. `render_page(source, out_dir, mod)`
+  uses no package: it copies the text of a page, evaluates each Julia chunk in the problem's
+  module with `out_dir` as the working directory, and writes what the chunk prints in its place,
+  as Weave did with `:echo => false, :results => "raw"` and doctype `"github"`. It refuses with an
+  `ArgumentError` what Weave would render otherwise (a chunk whose value is not `nothing`, chunk
+  options, inline code, an unclosed chunk), and a chunk that throws fails the page and writes no
+  file, where Weave wrote the error into the page. `docs/weave.jl` keeps its command line, its
+  output directory and the CI page matrix. The page `lotka-volterra-2d-vprk-srk3` and the pages of
+  its six runs, rendered by both in one environment, are equal up to blank lines.
+  `test/integration/render_page.jl` checks the driver against Weave 0.10.12's output of a fixture
+  page.
 - **The standard map uses `SymplecticEulerB`.** GeometricIntegrators 0.19 and
   GeometricIntegratorsBase 0.7 follow the letters of Leimkuhler and Reich (2004), and exchange the
   meaning of `SymplecticEulerA` and `SymplecticEulerB`. B evaluates at `(q_n, p_{n+1})`: it takes

@@ -10,8 +10,8 @@ isdefined(@__MODULE__, :GuidingCenter4dPoincareExamples) ||
 
 module GuidingCenter4dPoincare2ndExamples
 
-# `using GeometricExamples` puts the `tableaus_*` lists in scope: Weave evaluates each page's
-# chunk inside this module.
+# `using GeometricExamples` puts the `tableaus_*` lists in scope: the page driver
+# `docs/render_page.jl` evaluates each page's chunk inside this module.
 using GeometricExamples
 
 import ..GuidingCenter4dPoincareExamples as GCP

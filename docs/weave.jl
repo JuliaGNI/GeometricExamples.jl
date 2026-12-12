@@ -1,5 +1,6 @@
 #
-# Weave the documentation pages of one problem into `docs/src/<problem>/`.
+# Weave the documentation pages of one problem into `docs/src/<problem>/`, with `render_page` of
+# `render_page.jl`.
 #
 #   julia --project=.. weave.jl <problem> [<page> ...]
 #
@@ -13,9 +14,10 @@
 #
 
 using GeometricIntegrators
-using Weave
 
 import GeometricExamples
+
+include(joinpath(@__DIR__, "render_page.jl"))
 
 # problem name (in `src/`, `weave/` and `docs/src/`) → module defined by `src/<problem>.jl`
 const PROBLEMS = (
@@ -117,8 +119,6 @@ end
 
 const problem, modname, pages = parse_arguments(ARGS)
 
-Weave.set_chunk_defaults!(:echo => false, :results => "raw")
-
 include(joinpath(@__DIR__, "../src/$(problem).jl"))
 
 # resolved at top level, i.e. after the world of the `include` above
@@ -130,8 +130,5 @@ const mod = getfield(Main, modname)
 GeometricExamples.quiet_solver_warnings!()
 
 for page in pages
-    weave(source_path(problem, page),
-        out_path = "src/$(problem)",
-        doctype = "github",
-        mod = mod)
+    render_page(source_path(problem, page), "src/$(problem)", mod)
 end
