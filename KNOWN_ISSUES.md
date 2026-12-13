@@ -27,21 +27,6 @@
 - **kind:** docs
 - **found:** 2026-10-04
 
-### K7 · The Poincaré pages do not report a member whose run GeometricIntegratorsBase ends early.
-
-- **location:** `src/guiding-center-4d-poincare.jl` `function _integrate_ensemble(`
-- **evidence:** `_integrate_ensemble` calls `integrate(ensemble, method; solver_options()...)` and
-  reports only an exception. GeometricIntegratorsBase 0.8.1 `src/integrator.jl:220-241` integrates
-  each member with `solve!(init(solution, memberint; on_failure))` at the default
-  `on_failure = :warn`: a `NONFINITE` or `SINGULAR` status or a `NaN` ends only that member's run,
-  and the member's solution holds its `retcode` and `stats`. Nothing in
-  `src/guiding-center-4d-poincare.jl` reads `retcode` or `stats`, and the page builds drop the
-  warnings of `GeometricIntegratorsBase` below `Error`, so the page shows the invariant of an
-  ensemble with a member that stopped early and does not say so. Fix: report the members whose
-  `retcode` is not `Success`.
-- **kind:** defect
-- **found:** 2026-12-13
-
 ### K6 · The ensemble of a projected method throws a `MethodError` for `caches`.
 
 - **location:** `src/guiding-center-4d-poincare.jl` `function _integrate_ensemble(`
@@ -55,4 +40,19 @@
   error in place of a result. `test/guiding-center-4d-poincare.jl` marks the `VPRKpSymmetric`
   testset `@test_broken`.
 - **kind:** upstream
+- **found:** 2026-12-13
+
+### K7 · The Poincaré pages do not report a member whose run GeometricIntegratorsBase ends early.
+
+- **location:** `src/guiding-center-4d-poincare.jl` `function _integrate_ensemble(`
+- **evidence:** `_integrate_ensemble` calls `integrate(ensemble, method; solver_options()...)` and
+  reports only an exception. GeometricIntegratorsBase 0.8.1 `src/integrator.jl:220-241` integrates
+  each member with `solve!(init(solution, memberint; on_failure))` at the default
+  `on_failure = :warn`: a `NONFINITE` or `SINGULAR` status or a `NaN` ends only that member's run,
+  and the member's solution holds its `retcode` and `stats`. Nothing in
+  `src/guiding-center-4d-poincare.jl` reads `retcode` or `stats`, and the page builds drop the
+  warnings of `GeometricIntegratorsBase` below `Error`, so the page shows the invariant of an
+  ensemble with a member that stopped early and does not say so. Fix: report the members whose
+  `retcode` is not `Success`.
+- **kind:** defect
 - **found:** 2026-12-13
