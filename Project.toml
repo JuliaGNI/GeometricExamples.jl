@@ -28,7 +28,7 @@ Documenter = "1"
 ElectromagneticFields = "0.9.1"
 # GeometricIntegrators, GeometricIntegratorsBase and SimpleSolvers sit on the GeometricBase 0.15
 # line that ChargedParticleDynamics 0.5.2 requires; the three move together.
-GeometricIntegrators = "0.19"
+GeometricIntegrators = "0.19, 0.20"
 # 0.6 adds `f_stall_window = 50` to `default_options`, which is merged into the options
 # `src/common.jl` passes; see the note above `SOLVER_OPTIONS` there.
 GeometricIntegratorsBase = "0.7"
