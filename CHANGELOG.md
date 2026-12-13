@@ -230,12 +230,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on this branch (GeometricIntegrators 0.21.1, GeometricIntegratorsBase 0.8.1, GeometricSolvers
   0.1.9); both ran on one machine with Julia 1.13.5.
 
-| problem | before | after |
-|:--|--:|--:|
-| `lotka-volterra-2d` | 170 / 0 / 65 | 156 / 4 / 38 |
-| `lotka-volterra-2d-singular` | 141 / 0 / 65 | 125 / 6 / 38 |
-| `massless-charged-particle` | 96 / 0 / 13 | 68 / 28 / 0 |
-| `point-vortices` | 175 / 0 / 60 | 158 / 5 / 35 |
+  | problem | before | after |
+  |:--|--:|--:|
+  | `lotka-volterra-2d` | 170 / 0 / 65 | 156 / 4 / 38 |
+  | `lotka-volterra-2d-singular` | 141 / 0 / 65 | 125 / 6 / 38 |
+  | `massless-charged-particle` | 96 / 0 / 13 | 68 / 28 / 0 |
+  | `point-vortices` | 175 / 0 / 60 | 158 / 5 / 35 |
 
   The runs whose outcome changed, by cause:
 
