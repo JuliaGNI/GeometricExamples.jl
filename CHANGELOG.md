@@ -19,19 +19,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ArgumentError` that names the page and the line what Weave would render otherwise and no page
   uses: a chunk whose value is not `nothing`, chunk options (```` ```julia; … ````,
   ```` ```julia{…} ````, ```` ```{julia} ````), a chunk opened by ```` ~~~julia ```` or
-  ```` ~~~{julia} ````, inline code (`` `j …` ``, `` `julia …` ``, or a line that starts with `!`
-  and white space or is `!` alone), a YAML header (a first line `---`), and an unclosed chunk. A
-  chunk that throws fails the page and writes no file, where Weave wrote the error into the page.
-  `docs/weave.jl` keeps its command line, its output directory and the CI page matrix. The page
-  `lotka-volterra-2d-vprk-srk3` and the pages of its six runs, rendered by both in one
-  environment, are equal up to blank lines. In Documentation run 49032261582 of the branch, 1501
-  of the 1502 published pages hold the same headings, outcome lines and images as before; the one
-  different line is the step at which one diverging run of `guiding-center-4d-barely-trapped`
-  crashes (9923 against 9934), which moves with the dependency versions: both renderers give the
-  same step in one environment. `test/integration/render_page.jl` checks the driver against
-  Weave 0.10.12's output of a fixture page on Julia 1.13; on another Julia the comparison also
-  drops each line that holds only `\`, the form in which Julia 1.15's Markdown prints a hard line
-  break.
+  ```` ~~~{julia} ````, inline code (`` `j …` ``, or a line that starts with `!` and white space or
+  is `!` alone), a YAML header (a first line `---`), and an unclosed chunk. It also refuses
+  `` `julia …` ``, which Weave copies as text. A chunk that throws fails the page and writes no
+  file, where Weave wrote the error into the page. `docs/weave.jl` keeps its command line, its
+  output directory and the CI page matrix. The page `lotka-volterra-2d-vprk-srk3` and the pages of
+  its six runs, rendered by both in one environment, are equal up to blank lines. In
+  Documentation run 49032261582 of the branch, 1501 of the 1502 published pages hold the same
+  headings, outcome lines and images as before; the one different line is the step at which one
+  diverging run of `guiding-center-4d-barely-trapped` crashes (9923 against 9934), which moves
+  with the dependency versions: both renderers give the same step in one environment.
+  `test/integration/render_page.jl` checks the driver against Weave 0.10.12's output of a fixture
+  page on Julia 1.13; on another Julia the comparison also drops each line that holds only `\`,
+  the form in which Julia 1.15's Markdown prints a hard line break.
 - **The standard map uses `SymplecticEulerB`.** GeometricIntegrators 0.19 and
   GeometricIntegratorsBase 0.7 follow the letters of Leimkuhler and Reich (2004), and exchange the
   meaning of `SymplecticEulerA` and `SymplecticEulerB`. B evaluates at `(q_n, p_{n+1})`: it takes

@@ -105,7 +105,9 @@ end
         source = write_page(dir, "value.jmd", "# Value\n\n```julia\n1 + 1\n```\n")
         err = raised(() -> render_page(source, out, EmptyModule))
         @test err isa ArgumentError
-        @test occursin("$(source):4", err.msg)
+        @test err isa ArgumentError &&
+              err.msg ==
+              "a chunk's value must be nothing, as Weave would display it: $(source):4"
         @test !isfile(joinpath(out, "value.md"))
 
         # an exception of a chunk's code propagates as `include_string` raises it
@@ -131,16 +133,19 @@ end
             source = write_page(dir, "options.jmd", "# Options\n\n$(header)\nnothing\n```\n")
             err = raised(() -> render_page(source, out, EmptyModule))
             @test err isa ArgumentError
-            @test occursin("$(source):3", err.msg)
+            @test err isa ArgumentError &&
+                  err.msg == "a chunk header with options is not supported: $(source):3"
             @test !isfile(joinpath(out, "options.md"))
         end
 
-        # inline code, in either of its forms
-        for line in ("Two and three make `j 2 + 3`.", "Two and three make `julia 2 + 3`.")
+        # inline code, also with the `j` at the end of a line, and the form `julia …`
+        for line in ("Two and three make `j 2 + 3`.", "Two and three make `j\n2 + 3`.",
+            "Two and three make `julia 2 + 3`.")
             source = write_page(dir, "inline.jmd", "# Inline\n\n$(line)\n")
             err = raised(() -> render_page(source, out, EmptyModule))
             @test err isa ArgumentError
-            @test occursin("$(source):3", err.msg)
+            @test err isa ArgumentError &&
+                  err.msg == "inline code is not supported: $(source):3"
             @test !isfile(joinpath(out, "inline.md"))
         end
 
@@ -148,7 +153,8 @@ end
         source = write_page(dir, "unclosed.jmd", "# Unclosed\n\n```julia\nnothing\n")
         err = raised(() -> render_page(source, out, EmptyModule))
         @test err isa ArgumentError
-        @test occursin("$(source):3", err.msg)
+        @test err isa ArgumentError &&
+              err.msg == "the julia chunk is not closed: $(source):3"
         @test !isfile(joinpath(out, "unclosed.md"))
 
         # a page without a chunk is copied unchanged, into a new directory
