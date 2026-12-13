@@ -222,13 +222,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   steps copied, no failed solve), `failedsolves` (all steps copied, the solve failed in some) and
   `stopped` (fewer steps copied). The pages run 10⁴ steps, so a run that fails after step 1000
   counts as complete in the census. The guiding-centre and standard-map pages are not in it, for
-  their run time. The script reads only `integrate_partial`, `_failure_message`, the method lists,
-  the problem modules and the pages, so the same file runs on the tree before the move to
-  GeometricIntegrators 0.21. The table gives complete / failedsolves / stopped per problem. The
-  column *before* is the script on `a058a6c`, the merge before that move (GeometricIntegrators
-  0.19.1, GeometricIntegratorsBase 0.7.7, SimpleSolvers 0.14.5); the column *after* is the script
-  on this branch (GeometricIntegrators 0.21.1, GeometricIntegratorsBase 0.8.1, GeometricSolvers
-  0.1.9); both ran on one machine with Julia 1.13.5.
+  their run time. The script reads only `integrate_partial`, `_failure_message`,
+  `quiet_solver_warnings!`, the alias `GIB`, the method lists, the problem modules and the pages, so
+  the same file runs on the tree before the move to GeometricIntegrators 0.21. The table gives
+  complete / failedsolves / stopped per problem. The column *before* is the script on `a058a6c`,
+  the merge before that move (GeometricIntegrators 0.19.1, GeometricIntegratorsBase 0.7.7,
+  SimpleSolvers 0.14.5); the column *after* is the script on this branch (GeometricIntegrators
+  0.21.1, GeometricIntegratorsBase 0.8.1, GeometricSolvers 0.1.9); both ran on one machine with
+  Julia 1.13.5.
 
   | problem | before | after |
   |:--|--:|--:|

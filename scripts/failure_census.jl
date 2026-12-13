@@ -16,9 +16,10 @@
 # steps copied, `err !== nothing`: some solves failed) or `stopped:<message>` (fewer than `nt` steps
 # copied), with `<message>` from `_failure_message(err)`.
 #
-# The script reads only `integrate_partial`'s `(sol, last_good, err)`, `_failure_message`, the list
-# functions `tableaus_*`, the problem modules of `src/` and the pages of `weave/`, all of the tree
-# whose `GeometricExamples` the environment loads. It runs on any tree that keeps these names.
+# The script reads only `integrate_partial`'s `(sol, last_good, err)`, `_failure_message`,
+# `quiet_solver_warnings!`, the alias `GIB`, the list functions `tableaus_*`, the problem modules
+# of `src/` and the pages of `weave/`, all of the tree whose `GeometricExamples` the environment
+# loads. It runs on any tree that keeps these names.
 #
 
 using GeometricExamples
@@ -96,8 +97,8 @@ for (problem, _, _) in PROBLEMS
     problem ∈ SELECTED && include(joinpath(ROOT, "src", "$(problem).jl"))
 end
 
-# The solver and plotting warnings of the failing runs go to the log filter; the outcome of each
-# run is on its line.
+# The solver warnings of the failing runs go to the log filter; the outcome of each run is on its
+# line.
 GE.quiet_solver_warnings!()
 
 for (problem, modname, pages) in PROBLEMS
