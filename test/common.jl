@@ -65,6 +65,28 @@ end
     @test _failure_message(err) == "NaNs detected in the solution"
 end
 
+# A vector field that throws past `t = 0.045`: the step that ends at `t = 0.05` throws, after four
+# steps were copied.
+function throwing_field!(v, t, q, params)
+    t > 0.045 && throw(DomainError(t, "the vector field is not defined past t = 0.045"))
+    v .= q
+    nothing
+end
+
+@testset "A step that throws stops the run" begin
+    prob = ODEProblem(throwing_field!, (0.0, 0.1), 0.01, [1.0])
+    sol, last_good, err = integrate_partial(prob, ExplicitEuler())
+
+    @test ntime(sol) == 10
+    @test err isa DomainError
+    # The solution's own counters stay empty, so `last_good` is the run's count.
+    @test sol.stats.naccept == 0
+    @test last_good == 4
+    @test sol.q[4] ≈ [1.01^4]
+    @test all(n -> sol.q[n] == sol.q[4], 5:10)
+    @test _failure_message(err) == "domain error"
+end
+
 @testset "A refused option fails the build of the integrator" begin
     sol, last_good, err = integrate_partial(capped_problem(), VPRKGauss(2);
         options = (f_abstol = 1E-14, verbosity = 0))
