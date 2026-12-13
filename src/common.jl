@@ -40,8 +40,8 @@ const PLOT_THEME = Theme(
 )
 
 # Solver options for every run. They are keyword arguments of the integrator, which
-# GeometricIntegratorsBase passes to the GeometricSolvers solve of each time step. The values are
-# the ones the publication companion packages settled on, which keeps the two comparable. The
+# GeometricIntegratorsBase passes to the GeometricSolvers solve of each time step. The tolerances
+# are the ones the publication companion packages settled on, which keeps the two comparable. The
 # pre-0.2 settings files asked for `nls_atol = 8eps()`, `nls_rtol = 2eps()`, `nls_nmax = 20` — a
 # tighter tolerance with fewer iterations allowed.
 #
@@ -72,7 +72,8 @@ _linebreak(io) = show(io, "text/markdown", MD(Paragraph([LineBreak()])))
 # ends it, and at the failures 1, 2, 4, 8, … of a run whose steps do not converge. `PlotUtils`
 # emits one unthrottled `No strict ticks found` per degenerate axis. The page builds drop the
 # warnings of these modules below `Error` on the logging side, and `run_list` reports their count;
-# the outcome of each run is on its page.
+# the outcome of each trajectory run is on its page. The Poincaré pages report an ensemble that
+# throws, but not a member whose run GeometricIntegratorsBase ends early.
 const QUIET_LOG_MODULES = (:PlotUtils, :Makie, :GeometricIntegratorsBase)
 const QUIET_LOG_COUNT = Ref(0)
 
