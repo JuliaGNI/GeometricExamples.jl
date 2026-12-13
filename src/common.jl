@@ -9,7 +9,8 @@ using CairoMakie
 using GeometricIntegrators
 import GeometricIntegratorsBase
 const GIB = GeometricIntegratorsBase
-using SimpleSolvers: NonlinearSolverException
+# The return codes of a run; GeometricIntegrators loads GeometricSolutions, which defines them.
+using GeometricIntegrators.GeometricSolutions: ReturnCode
 
 using GeometricProblems.Diagnostics: plot_energy_error, plot_energy_drift,
                                      plot_invariant_error, plot_invariant_drift,
@@ -38,60 +39,19 @@ const PLOT_THEME = Theme(
     )
 )
 
-# Solver options for every run. The gallery used to set these globally through
-# `set_config(:nls_atol, …)`, which no longer exists; they are now keyword arguments of the
-# integrator. The values are the ones the publication companion packages settled on, which keeps
-# the two comparable. The pre-0.2 settings files asked for `nls_atol = 8eps()`,
-# `nls_rtol = 2eps()`, `nls_nmax = 20` — a tighter tolerance with fewer iterations allowed.
+# Solver options for every run. They are keyword arguments of the integrator, which
+# GeometricIntegratorsBase passes to the GeometricSolvers solve of each time step. The values are
+# the ones the publication companion packages settled on, which keeps the two comparable. The
+# pre-0.2 settings files asked for `nls_atol = 8eps()`, `nls_rtol = 2eps()`, `nls_nmax = 20` — a
+# tighter tolerance with fewer iterations allowed.
 #
-# `ChargedParticleDynamics` deliberately does *not* agree: its test suite asks for
-# `f_abstol = 1E-12` and leaves `f_reltol` at its `√eps` default, because `SimpleSolvers` accepts an
-# iterate when `rf ≤ f_abstol + f_reltol ‖F(x₀)‖`, so pinning both terms collapses that test to the
-# absolute one — and on an ITER-scale equilibrium, where the residual carries `p = ϑ(q)` with
-# `‖ϑ‖ ≈ 15`, no residual can fall below `‖ϑ‖ eps ≈ 3E-15` and the solver runs to its iteration cap
-# on half the steps. See `scripts/study_solver_tolerances.jl` there.
-#
-# None of the problems here is in that class, so the settings above are kept for comparability with
-# the companion packages rather than aligned with CPD. On the guiding-centre tokamak loop
-# `‖ϑ‖ ≈ 0.985`, a floor of 2.2E-16, and the solver converges in two Newton iterations without any
-# of 4000 solves reaching the cap; adopting CPD's setting was measured at ~20% on the projected VPRK
-# runs and nothing on the rest, with identical step counts and failure modes across the gallery.
-#
-# `max_iterations = 100` stays, and here the gallery deliberately parts company with the three
-# companion packages, which dropped it when SimpleSolvers 0.10 added its `max_stalls = 2` stagnation
-# detector. That detector only fires on a solve whose iterate stops *moving*; one that keeps moving
-# without converging is still bounded by nothing but `max_iterations`, whose default is 1000. This
-# gallery has such solves and they are expensive. Measured over every page it builds, at 1000 time
-# steps per run: 96 s with the cap against 297 s without it, almost all of the difference in four
-# point-vortex runs that complete either way — `vprk_lobatto_IIIB{3,4}_p{symmetric,midpoint}` go
-# from 3.5–5.1 s to 43–62 s each. Two further point-vortex runs lose their trajectory entirely,
-# `vprk_lobatto_IIIA4_p{symmetric,midpoint}` falling from 23 completed steps to none, because the
-# stagnation detector retires them before the cap would have. (The IIIA3 pair fails on a singular
-# matrix at the first step either way, which an earlier revision of this comment folded in with
-# them.) Do not "align with the companion packages" here: this is the one problem set where the cap
-# is doing work.
-#
-# GeometricIntegratorsBase 0.6 added `f_stall_window = 50` to its `default_options` — give up on a
-# solve that spends 50 iterations without halving its residual — which is exactly the case the cap
-# is here for, and it does **not** replace the cap. Measured on 0.18/0.6.2, at 1000 steps per run:
-#   * For a *projected* method the option never reaches the solver at all. `VPRKp*` is built by
-#     GeometricIntegrators' own projection path, which still *replaces* the defaults with whatever
-#     the caller passes rather than merging them (`src/projections/projection.jl:51`), so the
-#     defaults are dropped wholesale the moment `solver_options()` is handed over. The nine
-#     point-vortex runs above take 21 s with the cap and 248 s without it whether `f_stall_window`
-#     is 50 or 0, with identical step counts.
-#   * For an *unprojected* method it does reach the solver, through the merge in
-#     `GeometricIntegratorsBase/src/integrator.jl:47` — and changes nothing: over 132 combinations
-#     (the Lobatto IIIA–IIIG, Gauss and Radau VPRK families against the point vortices, both
-#     Lotka-Volterra gauges and the massless charged particle) not one run's step count or failure
-#     mode differs between `f_stall_window = 50` and `f_stall_window = 0`.
-# So the criterion is inert here and the cap is not; leave both as they are.
+# `max_iterations = 100` bounds the iterations of a solve that does not converge. Such a step ends
+# with the status `MAXITERS`: the run copies it and goes on, and `integrate_partial` returns the
+# run's `retcode` for it.
 const SOLVER_OPTIONS = (f_abstol = 1E-14, f_reltol = 1E-14, max_iterations = 100)
 
-# What every integrator here is actually built with: the tolerances above, plus the current
-# `SOLVER_VERBOSITY` (see below). A function rather than a second constant, because the verbosity
-# is settable and a `const` named tuple would freeze it at load time.
-solver_options() = (SOLVER_OPTIONS..., verbosity = SOLVER_VERBOSITY[])
+# The options that every integrator here is built with.
+solver_options() = SOLVER_OPTIONS
 
 # Upper bound on the number of points drawn per curve. The runs here go up to 10⁵ time steps, and
 # rendering a vector line of that many points is what dominates the cost of a page — a run of the
@@ -108,20 +68,13 @@ _linebreak(io) = show(io, "text/markdown", MD(Paragraph([LineBreak()])))
 
 # Several of the method families in this gallery diverge on some of the problems — the
 # non-symplectic Lobatto VPRK methods on the degenerate Lotka-Volterra Lagrangian in
-# particular. The Newton solver then fails its line search in every iteration of every time
-# step; in the SPARK companion package that once drowned a CI run in 173000 warnings, 99% of a
-# 174583-line log. They are turned off at the source through `SOLVER_VERBOSITY`, which
-# `SimpleSolvers` shares with its line search. The plotting stack offers no such switch:
-# `PlotUtils` emits one unthrottled `No strict ticks found` per degenerate axis, so its warnings
-# are dropped on the logging side instead and only their count is reported, by `run_list`.
-const QUIET_LOG_MODULES = (:PlotUtils, :Makie)
+# particular. GeometricSolvers logs nothing; the run of GeometricIntegratorsBase warns when a step
+# ends it, and at the failures 1, 2, 4, 8, … of a run whose steps do not converge. `PlotUtils`
+# emits one unthrottled `No strict ticks found` per degenerate axis. The page builds drop the
+# warnings of these modules below `Error` on the logging side, and `run_list` reports their count;
+# the outcome of each run is on its page.
+const QUIET_LOG_MODULES = (:PlotUtils, :Makie, :GeometricIntegratorsBase)
 const QUIET_LOG_COUNT = Ref(0)
-
-# Solver verbosity, folded into the option set by `solver_options` above;
-# `quiet_solver_warnings!` drops it to 0 for the weave builds. Interactive sessions keep the
-# default, where the warnings are worth having: `SimpleSolvers` rate-limits them to a handful per
-# session.
-const SOLVER_VERBOSITY = Ref(1)
 
 struct QuietLogger{L <: AbstractLogger} <: AbstractLogger
     parent::L
@@ -141,49 +94,60 @@ function Logging.handle_message(logger::QuietLogger, args...; kwargs...)
     Logging.handle_message(logger.parent, args...; kwargs...)
 end
 
-# Turn off the solver warnings and install the filter for the plotting ones. Called by the weave
-# driver, not on load, so that interactive sessions keep the warnings unless they ask for quiet.
+# Install the filter for the plotting and solver warnings; no solver option changes. Called by the
+# page driver, not on load, so that interactive sessions keep the warnings unless they ask for
+# quiet.
 function quiet_solver_warnings!()
-    SOLVER_VERBOSITY[] = 0
     global_logger(QuietLogger(global_logger()))
 end
 
-# Integrate a problem step-by-step so that a crash (solver failure, singular matrix, NaNs, …)
-# does not discard the whole run: we keep the solution up to the last successful time step.
-# Returns `(sol, last_good, err)` where `last_good` is the index of the last completed step and
-# `err` is `nothing` (success), `:nan` (NaNs in the state), or the caught exception. The steps
-# after `last_good` are padded with the last good state so downstream invariant computations
-# never see uninitialized data.
+# Integrate a problem with the run of GeometricIntegratorsBase, so that a failure (a solve that
+# does not converge, a singular matrix, NaNs, an exception, …) does not discard the whole run: the
+# solution is kept up to the last good time step. Returns `(sol, last_good, err)`, where
+# `last_good` is the number of steps the run copied into the solution and `err` is
 #
-# This replaces the old gallery's `Simulation`/`run!` pair, which no longer exists, and its
-# habit of wrapping every plot call in a `try`/`catch` to survive a crashed run.
+#   nothing             the run's `retcode` is `Success`;
+#   :nan                the `NaN` check of the run ended it (`retcode` `Unstable` with no
+#                       `NONFINITE` step); `last_good` excludes the step that holds the `NaN`;
+#   the run's `retcode` every other failed run: one that a `NONFINITE` or `SINGULAR` step ended
+#                       before its copy, or one that completed with steps whose solve failed;
+#   the exception       the integrator could not be built, or a step threw; `last_good` counts the
+#                       steps copied before it.
+#
+# The steps after `last_good` are padded with the state at `last_good`, so that downstream
+# invariant computations never see the zeros of a new `Solution`.
+#
+# The run is built with `on_failure = :warn`, under which a step whose solve does not converge is
+# copied and the run goes on; the run's `retcode` then reports the first such step.
 function integrate_partial(problem, method; options = solver_options())
     sol = GIB.Solution(problem)
     nt = GIB.ntime(sol)
 
-    last_good = 0
     err = nothing
+    run = nothing
 
-    # Building the integrator is inside the `try` as well: some of the methods this gallery lists
-    # have no integrator in GeometricIntegrators 0.17 (see `PROJECTIONS` in tableau_lists.jl), and
-    # such a method must fail like a diverging run rather than abort the whole page.
+    # Building the integrator is inside the `try` as well: an option that GeometricIntegratorsBase
+    # refuses, or a method that has no integrator for the problem, must fail like a diverging run
+    # rather than abort the whole page.
     try
         int = GIB.GeometricIntegrator(problem, method; options...)
-        solstep = GIB.solutionstep(int, sol[0])
-        state = GIB.current(solstep)
-
-        for n in 1:nt
-            GIB.reset!(solstep, GIB.timesteps(sol)[n])
-            GIB.integrate!(solstep, int)
-            if isnan(state)
-                err = :nan
-                break
-            end
-            copy!(sol, state, n)
-            last_good = n
-        end
+        run = GIB.init(sol, int; on_failure = :warn)
+        GIB.solve!(run)
     catch ex
         err = ex
+    end
+
+    # An exception out of a step leaves the solution's `stats` empty, while the run's own `stats`
+    # count the steps copied before it, so the count is read from the run.
+    last_good = run === nothing ? 0 : run.stats.naccept
+
+    if err === nothing && run.retcode != ReturnCode.Success
+        if run.retcode == ReturnCode.Unstable && run.stats.nnonfinite == 0
+            err = :nan
+            last_good -= 1
+        else
+            err = run.retcode
+        end
     end
 
     # Pad every stored data series except the time axis. Which series a solution has depends on
@@ -202,7 +166,7 @@ end
 # Short, human-readable one-line description of a crash (no stack trace).
 function _failure_message(err)
     err === :nan && return "NaNs detected in the solution"
-    err isa NonlinearSolverException && return "solver error – " * err.msg
+    err isa ReturnCode.T && return "solver error – " * string(err)
     err isa DomainError && return "domain error"
     err isa SingularException && return "singular matrix"
     # A diverging run can trip an `@assert` deep inside the solver instead of raising an exception
@@ -380,14 +344,22 @@ function make_plots(sol, equ, recipes, dir, file, fig_suff, last_good)
     return attempted
 end
 
-function run_integrator(problem, method, recipes, dir, file, fig_suff)
-    sol, last_good, err = integrate_partial(problem, method)
+function run_integrator(problem, method, recipes, dir, file, fig_suff;
+        options = solver_options())
+    sol, last_good, err = integrate_partial(problem, method; options)
 
+    # A run that stops early has crashed; one that copies every step but whose solve failed in
+    # some of them has a complete trajectory, which the report tells apart.
     if err !== nothing
-        show(stdout, "text/markdown",
-            Markdown.parse("**Simulation crashed after $(last_good) of $(ntime(sol)) time steps: $(_failure_message(err)).**"))
+        nt = ntime(sol)
+        message = last_good < nt ?
+                  "Simulation crashed after $(last_good) of $(nt) time steps: " *
+                  _failure_message(err) :
+                  "Simulation completed all $(nt) time steps, but the nonlinear solve failed " *
+                  "in $(sol.stats.nnonlinconvfail) of them: " * _failure_message(err)
+        show(stdout, "text/markdown", Markdown.parse("**$(message).**"))
         _linebreak(stdout)
-        @warn("Simulation crashed after $(last_good) of $(ntime(sol)) time steps: $(_failure_message(err))")
+        @warn(message)
     end
 
     # Plot whatever was computed (the trajectory up to the last successful step). A run that
@@ -494,7 +466,7 @@ function run_list(recipes, problem, name, list, plot_dir = PLOT_DIR; fig_suff = 
     end
 
     if QUIET_LOG_COUNT[] > 0
-        @info("Suppressed $(QUIET_LOG_COUNT[]) plotting warnings so far (see QUIET_LOG_MODULES)")
+        @info("Suppressed $(QUIET_LOG_COUNT[]) plotting and solver warnings so far (see QUIET_LOG_MODULES)")
     end
 
     nothing

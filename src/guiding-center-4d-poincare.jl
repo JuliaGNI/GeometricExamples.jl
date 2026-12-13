@@ -167,11 +167,12 @@ function iodeproblem(kind::Symbol, geometry::Symbol; kwargs...)
     SPECS[kind].iode(GEOMETRIES[geometry]; kwargs...)
 end
 
-# Integrate one ensemble, reporting a failure on the page instead of propagating it. Building
-# the integrator happens inside `integrate`, so this covers the methods that have no integrator
-# in GeometricIntegrators 0.17 — the internal stage projection listed on every VPRK page — as
-# well as a diverging run. `GeometricExamples.integrate_partial`, which the trajectory pages use
-# for the same purpose, is not applicable: it steps a single `GeometricSolution` by hand.
+# Integrate one ensemble, reporting an exception on the page instead of propagating it. Building
+# the integrator happens inside `integrate`, so this covers a method that cannot be built for the
+# problem as well as a step that throws. A member whose run GeometricIntegratorsBase ends early
+# under its default `on_failure = :warn` is not reported here.
+# `GeometricExamples.integrate_partial`, which the trajectory pages use for the same purpose, is
+# not applicable: it runs a single `GeometricSolution`.
 function _integrate_ensemble(ensemble, method, label)
     try
         integrate(ensemble, method; solver_options()...)
@@ -267,7 +268,7 @@ function run_poincare(kind::Symbol, geometry::Symbol, problem, name, list,
     end
 
     if QUIET_LOG_COUNT[] > 0
-        @info("Suppressed $(QUIET_LOG_COUNT[]) plotting warnings so far (see QUIET_LOG_MODULES)")
+        @info("Suppressed $(QUIET_LOG_COUNT[]) plotting and solver warnings so far (see QUIET_LOG_MODULES)")
     end
 
     nothing

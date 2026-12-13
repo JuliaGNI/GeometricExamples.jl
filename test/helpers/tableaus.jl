@@ -16,9 +16,9 @@ const tableaus_iode = (
 )
 
 # `integrate_partial` reports a failure instead of throwing, which is exactly what a single-step
-# smoke test wants: a method that diverges on a degenerate problem, or one whose projection has no
-# integrator (`VPRKpInternal`), is a documented outcome and not a test failure. What *is* a failure
-# is a method that cannot be built at all — the list naming something the ecosystem no longer has.
+# smoke test wants: a method that diverges on a degenerate problem is a documented outcome and not
+# a test failure. What *is* a failure is a method that cannot be built at all — the list naming
+# something the ecosystem no longer has.
 function integrates(problem, method)
     _, _, err = integrate_partial(problem, method)
     err isa UndefVarError && return false

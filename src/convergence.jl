@@ -52,7 +52,8 @@ same time interval, and reports
   (a list of `(key, file_name, title)` triples, as in `run_list`),
 
 as log-log figures produced by `GeometricProblems.Diagnostics.plot_convergence` and
-`plot_order`, plus one markdown page per method.
+`plot_order`, plus one markdown page per method. Every run is built with the solver `options`,
+`solver_options()` by default.
 
 The pre-0.2 gallery instead compared successive refinements at a single point in time — the first
 step of the coarsest grid — and took the reference order from a hand-maintained column of the
@@ -65,7 +66,7 @@ two would write over each other's pages and figures.
 """
 function run_convergence(problem, name, list, invariants = (), plot_dir = PLOT_DIR;
         nrefine = NREFINE, nreference = NREFERENCE, prefix = "convergence_",
-        fig_suff = ".png")
+        fig_suff = ".png", options = solver_options())
     isdir(plot_dir) || mkpath(plot_dir)
 
     for run in list
@@ -83,27 +84,34 @@ function run_convergence(problem, name, list, invariants = (), plot_dir = PLOT_D
 
         # A method that fails does so at most of the time steps, and one paragraph per refinement
         # would bury the page, so the failures are collected and reported as one line per reason.
-        failures = Dict{String, Vector{Float64}}()
+        # A run that stops early has crashed; a run that completes all its steps, with or without
+        # failed nonlinear solves, has a complete trajectory and is usable.
+        crashes = Dict{String, Vector{Float64}}()
+        failed_solves = Dict{String, Vector{Float64}}()
 
         for i in eachindex(h)
             prob = similar(problem; timestep = h[i])
-            sol, _, err = integrate_partial(prob, method)
+            sol, last_good, err = integrate_partial(prob, method; options)
+            completed = last_good == ntime(sol)
 
-            if err === nothing
-                push!(good, i)
-            else
+            completed && push!(good, i)
+            if err !== nothing
+                failures = completed ? failed_solves : crashes
                 push!(get!(failures, _failure_message(err), Float64[]), h[i])
             end
 
             sols[i] = sol
         end
 
-        for (reason, steps) in sort!(collect(failures); by = first)
-            message = "**Crashed at $(length(steps)) of $(length(h)) time steps " *
-                      "(Δt = $(join(steps, ", "))): $(reason).**"
-            show(stdout, "text/markdown", Markdown.parse(message))
-            _linebreak(stdout)
-            @warn(replace(message, "**" => ""))
+        for (failures, outcome) in ((crashes, "Crashed"),
+            (failed_solves, "Completed with failed nonlinear solves"))
+            for (reason, steps) in sort!(collect(failures); by = first)
+                message = "**$(outcome) at $(length(steps)) of $(length(h)) time steps " *
+                          "(Δt = $(join(steps, ", "))): $(reason).**"
+                show(stdout, "text/markdown", Markdown.parse(message))
+                _linebreak(stdout)
+                @warn(replace(message, "**" => ""))
+            end
         end
 
         # The finest completed run is the reference; the coarse runs are measured against it. When
