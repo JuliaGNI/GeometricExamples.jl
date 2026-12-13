@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `PoincareInvariants = "0.5.3"`: the earlier releases of the last three exclude the
   GeometricSolutions 0.7.4 that GeometricIntegratorsBase 0.8 needs. `solver_options()` no longer
   passes `verbosity`, which GeometricIntegratorsBase 0.8 refuses; its three values stay.
+  On GeometricIntegrators 0.21.1 the ensemble of a projected VPRK method throws a `MethodError`
+  for `caches` (GeometricIntegrators issue #317, `KNOWN_ISSUES.md` K6), so each projected run of
+  the four VPRK pages of the guiding-centre Poincaré invariants reports that error, and
+  `test/guiding-center-4d-poincare.jl` marks its `VPRKpSymmetric` ensemble `@test_broken`.
 - **`integrate_partial` classifies a run by its `retcode`.** It runs GeometricIntegratorsBase's
   `init` and `solve!` with `on_failure = :warn` and returns `(sol, last_good, err)` with
   `last_good` the steps the run copied: `err` is `nothing` for `Success`, `:nan` where the `NaN`
