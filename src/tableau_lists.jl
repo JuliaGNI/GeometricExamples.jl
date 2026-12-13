@@ -32,18 +32,15 @@ const GAUSS_STAGES = (1, 2, 3, 4, 5, 6)
 # The projections the gallery compares, as `(run ID suffix, headline label, constructor)`.
 # `pnone` is the unprojected method itself.
 #
-# `VPRKpInternal` is listed because the gallery has always compared it, but the
-# `InternalStageProjection` it builds has no integrator in GeometricIntegrators 0.18 — only the
-# standard, symmetric and midpoint projections do (`src/projections/`). Its runs therefore fail
-# immediately and are reported as such on the woven pages, rather than being silently dropped;
-# see the "Known gaps" section of the documentation.
+# GeometricIntegrators 0.21 refuses the internal stage projection at construction, so the gallery
+# does not list it. It also refuses the symplectic projection of a method whose projection
+# parameter `R∞` is zero, which `_projected` leaves out.
 const PROJECTIONS = (
     ("pnone", "", identity),
     ("pstandard", "standard projection", VPRKpStandard),
     ("psymmetric", "symmetric projection", VPRKpSymmetric),
     ("psymplectic", "symplectic projection", VPRKpSymplectic),
-    ("pmidpoint", "midpoint projection", VPRKpMidpoint),
-    ("pinternal", "internal stage projection", VPRKpInternal)
+    ("pmidpoint", "midpoint projection", VPRKpMidpoint)
 )
 
 # `_headline` in common.jl labels a projected run from its run ID rather than from the projection's
@@ -52,13 +49,22 @@ const PROJECTIONS = (
 # even in principle. The run ID records which of them was asked for.
 const PROJECTION_LABELS = Dict(suffix => label for (suffix, label, _) in PROJECTIONS)
 
-# Cross a list of `(method, file_stem)` entries with every projection.
+# Cross a list of `(method, file_stem)` entries with every projection, except the symplectic
+# projection of a method whose `R∞` is zero (the `VPRKLobattoIIIC` family): its weights are
+# `[0, R∞]`, which leave the Lagrange multiplier undetermined, and GeometricIntegrators refuses it.
+# `R∞` is the value that GeometricIntegrators computes for the projection, not the field of the
+# tableau, which is `Inf` or `missing` for some of the listed methods.
 function _projected(list)
     Tuple(
         (project(method), "$(stem)_$(suffix)")
     for (method, stem) in list
     for (suffix, _, project) in PROJECTIONS
+    if !(project === VPRKpSymplectic && iszero(_projection_parameter(method)))
     )
+end
+
+function _projection_parameter(method)
+    GeometricIntegrators.Integrators.projection_parameter(tableau(method))
 end
 
 """
@@ -104,7 +110,8 @@ tableaus_vprk_srk3() = _projected((
 ))
 
 """
-The Lobatto IIIA–IIIG variational partitioned Runge-Kutta families with every projection.
+The Lobatto IIIA–IIIG variational partitioned Runge-Kutta families with every projection, except
+the symplectic projection of `VPRKLobattoIIIC`, whose `R∞` is zero.
 
 Of these, only `VPRKLobattoIIID`, `VPRKLobattoIIIE` and `VPRKLobattoIIIG` are symplectic. That
 alone does not decide whether a run completes — of the non-symplectic families, IIIC and IIIF do

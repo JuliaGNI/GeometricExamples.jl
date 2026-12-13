@@ -25,18 +25,17 @@ mktempdir() do dir
             getfield(mod, kind)(; timestep = 0.01, timespan = (0.0, 1.0))
         end
 
-        # One method per family, and one that is expected to fail (`VPRKpInternal`, whose
-        # projection has no integrator), so that the crash-reporting path is exercised too.
-        # The explicit and fully implicit Runge-Kutta methods run on the `odeproblem`, the
-        # variational ones on the `iodeproblem`, exactly as the weave pages do.
+        # One method per family. The explicit and fully implicit Runge-Kutta methods run on the
+        # `odeproblem`, the variational ones on the `iodeproblem`, exactly as the pages do.
         LotkaVolterra2dExamples.run_list(short(LotkaVolterra2dExamples, :odeproblem),
             "Lotka-Volterra 2d", ((RK416(), "erk4_16"), (Gauss(2), "firk_gauss2")))
         LotkaVolterra2dExamples.run_list(
             short(LotkaVolterra2dExamples), "Lotka-Volterra 2d",
-            ((VPRKpSymmetric(VPRKGauss(2)), "vprk_gauss2_psymmetric"),
-                (VPRKpInternal(VPRKGauss(2)), "vprk_gauss2_pinternal")))
+            ((VPRKpSymmetric(VPRKGauss(2)), "vprk_gauss2_psymmetric"),))
 
-        # The singular Lagrangian, on which the non-symplectic Lobatto VPRK methods break down.
+        # The singular Lagrangian, on which the non-symplectic Lobatto VPRK methods break down:
+        # `VPRKLobattoIIIA(3)` meets a singular matrix at the first step, which exercises the
+        # crash-reporting path.
         LotkaVolterra2dSingularExamples.run_list(short(LotkaVolterra2dSingularExamples),
             "Lotka-Volterra 2d (singular)",
             ((VPRKLobattoIIIAIIIB(3), "vprk_lobatto_IIIA_IIIB3"),

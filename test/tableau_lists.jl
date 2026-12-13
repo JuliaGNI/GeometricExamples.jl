@@ -19,6 +19,19 @@ const problems = (
 
 const nt = 1
 
+# GeometricIntegrators refuses the internal stage projection, and the symplectic projection of the
+# three `VPRKLobattoIIIC` methods, whose `R∞` is zero; every other projection of every method is
+# listed.
+@testset "Projections" begin
+    @test first.(GeometricExamples.PROJECTIONS) ==
+          ("pnone", "pstandard", "psymmetric", "psymplectic", "pmidpoint")
+    @test length(tableaus_vprk_gauss()) == 6 * 5
+    @test length(tableaus_vprk_lobatto()) == 7 * 3 * 5 - 3
+    @test !any(run -> occursin(r"^vprk_lobatto_IIIC\d_psymplectic$", run[2]),
+        tableaus_vprk_lobatto())
+    @test count(run -> endswith(run[2], "_psymplectic"), tableaus_vprk_lobatto()) == 6 * 3
+end
+
 @testset "$(nameof(problem))" for problem in problems
     Δt = problem.Δt
 
