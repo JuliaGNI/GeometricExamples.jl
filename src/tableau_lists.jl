@@ -33,7 +33,7 @@ const GAUSS_STAGES = (1, 2, 3, 4, 5, 6)
 # `pnone` is the unprojected method itself.
 #
 # GeometricIntegrators 0.21 refuses the internal stage projection at construction, so the gallery
-# no longer lists it. It also refuses the symplectic projection of a method whose projection
+# does not list it. It also refuses the symplectic projection of a method whose projection
 # parameter `R∞` is zero, which `_projected` leaves out.
 const PROJECTIONS = (
     ("pnone", "", identity),
