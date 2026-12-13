@@ -25,8 +25,10 @@ written. The working directory is restored in every case.
 
 An `ArgumentError` that names the page and the line refuses what Weave would render otherwise:
 a chunk whose value is not `nothing`, which Weave would display; a chunk header with options or
-in another form (```` ```julia; … ````, ```` ```julia{…} ```` or ```` ```{julia} ````); inline code
-(`` `j …` `` or `` `julia …` ``); and a chunk that the file does not close.
+in another form (```` ```julia; … ````, ```` ```julia{…} ```` or ```` ```{julia} ````); a chunk
+opened by ```` ~~~julia ```` or ```` ~~~{julia} ````; inline code (`` `j …` `` or `` `julia …` ``)
+and a line that starts with `!` and white space or is `!` alone; a YAML header, a first line
+that is `---`; and a chunk that the file does not close.
 """
 function render_page(source::AbstractString, out_dir::AbstractString, mod::Module)
     lines = split(read(source, String), '\n')
@@ -47,6 +49,12 @@ function render_page(source::AbstractString, out_dir::AbstractString, mod::Modul
         else
             occursin(r"`j(ulia)?\s", line) &&
                 throw(ArgumentError("inline code is not supported: $(where(i))"))
+            startswith(line, r"~~~\{?julia") &&
+                throw(ArgumentError("a chunk fence other than ```julia is not supported: $(where(i))"))
+            occursin(r"^!(\s|$)", line) &&
+                throw(ArgumentError("an inline code line `! …` is not supported: $(where(i))"))
+            i == 1 && rstrip(line) == "---" &&
+                throw(ArgumentError("a YAML header is not supported: $(where(i))"))
             push!(page, line)
             i += 1
         end
