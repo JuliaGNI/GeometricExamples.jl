@@ -53,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a `MethodError`. Its HDF5 bullet says that GeometricIntegrators 0.21 has no
   `Simulation`/`run!` and no HDF5 writing. The six guiding-centre VPRK pages that said that the
   internal stage projection has no integrator in GeometricIntegrators 0.16 say that its runs are
-  not on the page because GeometricIntegrators 0.21 refuses it. `KNOWN_ISSUES.md` K5 records that
+  not on the page because GeometricIntegrators 0.21 refuses it. `KNOWN_ISSUES.md` K7 records that
   the Poincaré pages do not report a member of an ensemble whose run GeometricIntegratorsBase ends
   early.
 - **The pages are rendered by `docs/render_page.jl`, and Weave leaves the project.** Weave and

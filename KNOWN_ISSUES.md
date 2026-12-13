@@ -27,7 +27,7 @@
 - **kind:** docs
 - **found:** 2026-10-04
 
-### K5 · The Poincaré pages do not report a member whose run GeometricIntegratorsBase ends early.
+### K7 · The Poincaré pages do not report a member whose run GeometricIntegratorsBase ends early.
 
 - **location:** `src/guiding-center-4d-poincare.jl` `function _integrate_ensemble(`
 - **evidence:** `_integrate_ensemble` calls `integrate(ensemble, method; solver_options()...)` and
