@@ -45,6 +45,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `VPRKLobattoIIIA(3)`. `test/tableau_lists.jl`, which builds every list and integrates one step
   of each run, moves from the `core` to the `slow` test group: it takes longer than the 60 s that
   a `core` file may take.
+- **The page text describes GeometricIntegrators 0.21.** The stack line of *Known Gaps* in
+  `docs/src/index.md` names GeometricIntegrators 0.21 and GeometricProblems 0.10. Its bullet on the
+  internal-stage projection quotes the `ArgumentError` with which GeometricIntegrators 0.21 refuses
+  `VPRKpInternal`, and the one with which it refuses `VPRKpSymplectic` of a method whose `R∞` is
+  zero, and says that the lists leave those 37 runs out; it no longer says that the runs fail with
+  a `MethodError`. Its HDF5 bullet says that GeometricIntegrators 0.21 has no
+  `Simulation`/`run!` and no HDF5 writing. The six guiding-centre VPRK pages that said that the
+  internal stage projection has no integrator in GeometricIntegrators 0.16 say that its runs are
+  not on the page because GeometricIntegrators 0.21 refuses it. `KNOWN_ISSUES.md` K7 records that
+  the Poincaré pages do not report a member of an ensemble whose run GeometricIntegratorsBase ends
+  early.
 - **The pages are rendered by `docs/render_page.jl`, and Weave leaves the project.** Weave and
   GeometricSolvers, which GeometricIntegrators 0.21 requires, do not resolve in one environment,
   and the pages are built in the package's root environment. `render_page(source, out_dir, mod)`
@@ -201,6 +212,80 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   clean.
 
 ### Added
+
+- **`scripts/failure_census.jl` counts the outcomes of the gallery's runs.** It runs every run of
+  the trajectory pages of `lotka-volterra-2d`, `lotka-volterra-2d-singular`,
+  `massless-charged-particle` and `point-vortices` through `integrate_partial`, over 1000 steps of
+  the problem's own time step, on the problem that the page's `run_list` call builds: the
+  `iodeproblem` for the VPRK families and the `odeproblem` for the others. It prints one
+  tab-separated line per run and one summary per problem, with three classes: `complete` (all
+  steps copied, no failed solve), `failedsolves` (all steps copied, the solve failed in some) and
+  `stopped` (fewer steps copied). The pages run 10⁴ steps, so a run that fails after step 1000
+  counts as complete in the census. The guiding-centre and standard-map pages are not in it, for
+  their run time. The script reads only `integrate_partial`, `_failure_message`,
+  `quiet_solver_warnings!`, the alias `GIB`, the method lists, the problem modules and the pages, so
+  the same file runs on the tree before the move to GeometricIntegrators 0.21. The table gives
+  complete / failedsolves / stopped per problem. The column *before* is the script on `a058a6c`,
+  the merge before that move (GeometricIntegrators 0.19.1, GeometricIntegratorsBase 0.7.7,
+  SimpleSolvers 0.14.5); the column *after* is the script on this branch (GeometricIntegrators
+  0.21.1, GeometricIntegratorsBase 0.8.1, GeometricSolvers 0.1.9); both ran on one machine with
+  Julia 1.13.5.
+
+  | problem | before | after |
+  |:--|--:|--:|
+  | `lotka-volterra-2d` | 170 / 0 / 65 | 156 / 4 / 38 |
+  | `lotka-volterra-2d-singular` | 141 / 0 / 65 | 125 / 6 / 38 |
+  | `massless-charged-particle` | 96 / 0 / 13 | 68 / 28 / 0 |
+  | `point-vortices` | 175 / 0 / 60 | 158 / 5 / 35 |
+
+  The runs whose outcome changed, by cause:
+
+  - **The 37 runs that GeometricIntegrators 0.21 refuses at construction leave the lists** (see
+    *Changed*). Before, in `lotka-volterra-2d`, `lotka-volterra-2d-singular` and
+    `point-vortices`, each of the 34 `VPRKpInternal` runs stopped at its first step with a
+    `MethodError`, and the 3 runs of `VPRKpSymplectic(VPRKLobattoIIIC(s))`, s = 2, 3, 4,
+    completed. In `massless-charged-particle`, which has no `vprk-lobatto` page, the 13
+    `VPRKpInternal` runs stopped at their first step with a `MethodError`.
+  - **The run's `retcode` reports a step whose solve did not converge.** These runs copy all 1000
+    steps on both trees and now end `failedsolves` with `MaxIters`; before, `integrate_partial`
+    returned no error for them, and the census does not say whether their solves converged then.
+    `lotka-volterra-2d`: `vprk_lobatto_IIIB_IIIA3` and `vprk_lobatto_IIIB_IIIA4` with the
+    standard and the symplectic projection (4 runs). `lotka-volterra-2d-singular`: the same four
+    and `vprk_lobatto_IIIA_IIIB4` with the standard and the symplectic projection (6).
+    `massless-charged-particle`: `vprk_gauss1` to `vprk_gauss6` and `vprk_srk3` with the standard
+    and the symplectic projection, `vprk_lobatto_IIIA_IIIB3_p{standard,symplectic}`,
+    `vprk_lobatto_IIIA_IIIB4_p{none,standard,symmetric,symplectic}`,
+    `vprk_lobatto_IIIB_IIIA3_p{none,standard,symplectic}` and `vprk_lobatto_IIIB_IIIA4` with all
+    five projections (28). `point-vortices`: `firk_lobatto_IIIC2`,
+    `vprk_lobatto_IIIB4_pmidpoint`, `vprk_lobatto_IIIC2_p{none,standard}` and `vprk_radau_IIA2`
+    (5).
+  - **GeometricSolvers' `Newton` in place of SimpleSolvers'.** Runs that completed and now stop,
+    with the steps copied: `lotka-volterra-2d` `vprk_lobatto_IIIA_IIIB3_pnone` (605, `Unstable`)
+    and `vprk_lobatto_IIIC{2,3,4}_p{symmetric,midpoint}` (0, `Unstable`);
+    `lotka-volterra-2d-singular` `vprk_lobatto_IIIA_IIIB3_pnone` (605, `Unstable`),
+    `vprk_lobatto_IIIC2_p{symmetric,midpoint}` and `vprk_lobatto_IIIC3_pmidpoint` (0,
+    `InternalLinearSolveFailed`), and `vprk_lobatto_IIIC3_psymmetric` and
+    `vprk_lobatto_IIIC4_p{symmetric,midpoint}` (0, `Unstable`); `point-vortices`
+    `vprk_lobatto_IIIC2_p{symmetric,midpoint}` (0, `InternalLinearSolveFailed`) and, all
+    `Unstable`, `vprk_lobatto_IIIB3_pmidpoint` (111), `vprk_lobatto_IIIB3_psymmetric` (48),
+    `vprk_lobatto_IIIB4_psymmetric` (14), `vprk_lobatto_IIIC3_pmidpoint` (2),
+    `vprk_lobatto_IIIC3_psymmetric` (1), `vprk_lobatto_IIIC4_pmidpoint` (7) and
+    `vprk_lobatto_IIIC4_psymmetric` (0). Runs that stopped and now stop at another step or for
+    another reason: `vprk_lobatto_IIIA_IIIB2_pnone` in both Lotka–Volterra gauges (607 steps and
+    a non-finite direction vector before, 603 and `Unstable` now);
+    `vprk_lobatto_IIIA{3,4}_p{symmetric,midpoint}` and
+    `vprk_lobatto_IIIB{3,4}_p{symmetric,midpoint}` in `lotka-volterra-2d` (2 to 6 steps and a
+    singular matrix, a `NaN` or a non-finite direction vector before, 0 and `Unstable` now);
+    `vprk_lobatto_IIIA4_p{symmetric,midpoint}` in `lotka-volterra-2d-singular` (2 steps and a
+    `NaN` before, 1 and `InternalLinearSolveFailed` now), and `vprk_lobatto_IIIB3_psymmetric` (11
+    steps before) and `vprk_lobatto_IIIB4_p{symmetric,midpoint}` (6) there, which stop at 0 with
+    `Unstable`; `vprk_lobatto_IIIA4_pmidpoint` and `_psymmetric` in `point-vortices` (0 steps and
+    a singular matrix before, 1 and 2 steps and `Unstable` now). The other runs of the
+    `VPRKLobattoIIIA` and `VPRKLobattoIIIB` families that stopped at their first step with a
+    singular matrix stop there now with `InternalLinearSolveFailed` (22 runs in
+    `lotka-volterra-2d`, 24 in `lotka-volterra-2d-singular`, 24 in `point-vortices`); the singular
+    gauge's `vprk_lobatto_IIIB3_pmidpoint`, which stopped there with a singular matrix too, stops
+    there now with `Unstable`.
 
 - **The four guiding-centre orbits are back.** The barely and deeply passing and trapped orbits of
   the four-dimensional guiding centre dynamics in the medium-size tokamak equilibrium in cylindrical

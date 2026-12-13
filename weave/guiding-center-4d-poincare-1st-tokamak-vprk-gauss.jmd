@@ -14,8 +14,8 @@ radius ``0.1`` in the poloidal plane of the medium-size axisymmetric tokamak abo
 Here the dynamics is integrated in its variational formulation, with the Gauss-Legendre variational
 partitioned Runge-Kutta methods and each of the projections onto the constraint submanifold —
 comparing the methods that preserve the structure of the dynamics with those that do not is the
-point of these pages. The internal stage projection has no integrator in
-GeometricIntegrators 0.16 and its runs fail here, as they do on the trajectory pages.
+point of these pages. The runs of the internal stage projection are not on these pages, nor on the
+trajectory pages, because GeometricIntegrators 0.21 refuses that projection at construction.
 
 Each method is run over the same time interval at four time steps, ``\Delta t \in \{10, 5, 2, 1\}``,
 whose relative errors are drawn as four curves in one figure, as on the

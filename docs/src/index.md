@@ -148,8 +148,8 @@ two-form, on an advected surface sampled at Padua points.
 
 ## Known Gaps
 
-This gallery was modernized from the 2018–2020 JuliaGNI ecosystem to GeometricIntegrators 0.18 /
-GeometricProblems 0.9 / ChargedParticleDynamics 0.5 / PoincareInvariants 0.5 / CairoMakie 0.15. A
+This gallery was modernized from the 2018–2020 JuliaGNI ecosystem to GeometricIntegrators 0.21 /
+GeometricProblems 0.10 / ChargedParticleDynamics 0.5 / PoincareInvariants 0.5 / CairoMakie 0.15. A
 few things it used to cover have no counterpart in the current stack and are recorded here rather
 than quietly dropped.
 
@@ -193,15 +193,18 @@ than quietly dropped.
   the obstacle this entry used to record — the integrator being commented out — is gone. The
   point-vortex runs on `lodeproblem_formal_lagrangian` have simply not been rebuilt, which needs a
   method list, a page and a weave document of their own. See `TODO.md`.
-* **Internal-stage projection.** `VPRKpInternal` still constructs, but the
-  `InternalStageProjection` it builds has no integrator in GeometricIntegrators 0.18 — only the
-  standard, symmetric and midpoint projections do. Its runs are listed on the VPRK pages and fail
-  immediately there with a `MethodError`, which is what a missing integrator looks like.
-  (Re-checked on 0.18: the uniform `ArgumentError` that GeometricIntegratorsBase 0.6.2 introduced
-  for unsupported method/problem pairs does not reach this case, since the projection is
-  GeometricIntegrators' own rather than one of that package's methods.)
-* **HDF5 output.** `Simulation`/`run!` and the HDF5 writing they did are commented out in
-  GeometricIntegrators 0.18. The pages produce figures only; no solution files are written.
+* **Internal-stage projection, and the symplectic projection of a method with `R∞ = 0`.**
+  GeometricIntegrators 0.21 refuses both at construction with an `ArgumentError`. `VPRKpInternal`
+  is refused with "VPRKpInternal is not available: its projection is not ported to the current
+  integrator interface (known issue K5 of GeometricIntegrators); release v0.11.4 is the last
+  release that runs it". `VPRKpSymplectic` of a method whose projection parameter `R∞` is zero,
+  the `VPRKLobattoIIIC` family, is refused with "SymplecticProjection cannot be solved for a
+  projection parameter of zero, got R∞ = 0.0; pass a nonzero projection parameter as the keyword
+  R∞". The method lists leave these 37 runs out, so no VPRK page shows them: 34 runs of the
+  internal-stage projection and 3 of the symplectic projection of `VPRKLobattoIIIC(2)`, `(3)` and
+  `(4)`.
+* **HDF5 output.** GeometricIntegrators 0.21 has no `Simulation`/`run!` and no HDF5 writing. The
+  pages produce figures only; no solution files are written.
 * **Compensated summation.** `set_config(:tab_compensated_summation, …)` no longer exists, so the
   `*_comp` variants of the guiding-centre scripts would now duplicate the plain ones.
 * **Splitting methods.** A splitting method needs an `sodeproblem`, which none of the problems
