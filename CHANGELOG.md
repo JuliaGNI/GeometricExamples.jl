@@ -38,7 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `VPRKLobattoIIIC(2)`, `(3)` and `(4)`, whose `R∞` is zero (3 runs). The eight lists that the
   pages run hold 198 runs, where they held 235.
   `scripts/test_scripts.jl` exercises the crash path with the singular Lotka–Volterra run of
-  `VPRKLobattoIIIA(3)`.
+  `VPRKLobattoIIIA(3)`. `test/tableau_lists.jl`, which builds every list and integrates one step
+  of each run, moves from the `core` to the `slow` test group: it takes longer than the 60 s that
+  a `core` file may take.
 - **The pages are rendered by `docs/render_page.jl`, and Weave leaves the project.** Weave and
   GeometricSolvers, which GeometricIntegrators 0.21 requires, do not resolve in one environment,
   and the pages are built in the package's root environment. `render_page(source, out_dir, mod)`
