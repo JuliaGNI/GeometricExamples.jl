@@ -3,8 +3,8 @@
 The variational formulation of the same orbit as on the
 [Gauss-Legendre Runge-Kutta page](guiding-center-4d-small-barely-trapped-firk-gauss.md), integrated with the
 Gauss-Legendre variational partitioned Runge-Kutta methods and each of the projections onto the
-constraint submanifold. The internal stage projection has no integrator in
-GeometricIntegrators 0.16 and its runs fail here, as they do on every other VPRK page.
+constraint submanifold. The runs of the internal stage projection are not on this page, nor on any
+other VPRK page, because GeometricIntegrators 0.21 refuses that projection at construction.
 
 The small tokamak's particles are slow, so the time step is `\Delta t = 800` against the medium
 tokamak's `2.5`; the toroidal momentum is shown alongside the energy. Both are set in
