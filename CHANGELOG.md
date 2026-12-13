@@ -244,7 +244,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     *Changed*). Before, in `lotka-volterra-2d`, `lotka-volterra-2d-singular` and
     `point-vortices`, each of the 34 `VPRKpInternal` runs stopped at its first step with a
     `MethodError`, and the 3 runs of `VPRKpSymplectic(VPRKLobattoIIIC(s))`, s = 2, 3, 4,
-    completed. In `massless-charged-particle`, which has no Lobatto VPRK page, the 13
+    completed. In `massless-charged-particle`, which has no `vprk-lobatto` page, the 13
     `VPRKpInternal` runs stopped at their first step with a `MethodError`.
   - **The run's `retcode` reports a step whose solve did not converge.** These runs copy all 1000
     steps on both trees and now end `failedsolves` with `MaxIters`; before, `integrate_partial`
