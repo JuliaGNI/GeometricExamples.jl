@@ -33,25 +33,16 @@ const GCP = GuidingCenter4dPoincareExamples
 
         # The explicit formulation with a fully implicit Runge-Kutta method and the variational one
         # with a projected VPRK method: the two pairings the pages are built on.
-        @testset "Gauss" begin
-            prob = GCP.odeproblem(kind, geometry; timespan = timespan, timestep = Δt)
-            sol = integrate(spec.ensemble(equ, prob, pinv), Gauss(2))
+        @testset "$(nameof(typeof(method)))" for (problem, method) in (
+            (GCP.odeproblem, Gauss(2)), (GCP.iodeproblem, VPRKpSymmetric(VPRKGauss(2))))
+            prob = problem(kind, geometry; timespan = timespan, timestep = Δt)
+            sol = integrate(spec.ensemble(equ, prob, pinv), method)
             I = compute!(pinv, sol, parameters(prob))
 
             @test I isa Vector
             @test length(I) == 5
             # The dynamics is symplectic, so the invariant is conserved up to the integrator's error.
             @test maximum(abs, (I .- I[begin]) ./ I[begin]) < 1E-2
-        end
-
-        # The ensemble of a projected method throws a `MethodError` for `caches` in
-        # GeometricIntegratorsBase, because GeometricIntegrators' `caches(::ProjectionIntegrator)`
-        # does not extend it (KNOWN_ISSUES.md K6).
-        @testset "VPRKpSymmetric" begin
-            prob = GCP.iodeproblem(kind, geometry; timespan = timespan, timestep = Δt)
-            @test_broken length(compute!(pinv,  # GeometricIntegrators issue #317
-                integrate(spec.ensemble(equ, prob, pinv), VPRKpSymmetric(VPRKGauss(2))),
-                parameters(prob))) == 5
         end
     end
 
