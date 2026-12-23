@@ -213,6 +213,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`test/quality/explicit_imports.jl` checks `GeometricExamples` with `ExplicitImports`.** It runs
+  `test_explicit_imports(GeometricExamples; ...)` in the `core` test group with explicit allowlists
+  for non-public imports (`Markdown.LineBreak`, `Markdown.Paragraph`), non-public qualified accesses
+  (`GeometricIntegratorsBase.Solution`, `GeometricSolutions.ReturnCode.{Success,T,Unstable}`,
+  `GeometricIntegrators.Integrators.projection_parameter`, and `GeometricIntegratorsBase.ntime`),
+  and the non-owner qualified access `GeometricIntegratorsBase.ntime` (`GeometricBase` is not a
+  direct dependency), with `no_implicit_imports = false`. `test/Project.toml` adds
+  `ExplicitImports` (`[compat] ExplicitImports = "1.15"`).
 - **`scripts/failure_census.jl` counts the outcomes of the gallery's runs.** It runs every run of
   the trajectory pages of `lotka-volterra-2d`, `lotka-volterra-2d-singular`,
   `massless-charged-particle` and `point-vortices` through `integrate_partial`, over 1000 steps of
