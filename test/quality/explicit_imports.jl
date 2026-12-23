@@ -7,8 +7,8 @@ const NON_PUBLIC_IMPORTS = (
     :Paragraph  # Markdown
 )
 
-# Qualified accesses routed through a re-exporting dependency whose owning
-# package (`GeometricBase`) is not a direct dependency.
+# Qualified accesses routed through a dependency that imports the symbol from
+# its owning package (`GeometricBase`), which is not a direct dependency.
 const NON_OWNER_QUALIFIED = (
     :ntime,  # GeometricBase (via GeometricIntegratorsBase)
 )
