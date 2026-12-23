@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Projected VPRK ensembles run again on the guiding-centre Poincaré invariants (`KNOWN_ISSUES.md`
+  K6).** The `[compat]` floors rise to `GeometricIntegrators = "0.21.2"` and
+  `GeometricIntegratorsBase = "0.8.3"`, which add `memberintegrator` and `reset!` support for
+  projected integrators (GeometricIntegrators issue #317) and remove the `MethodError` on `caches`
+  for projected VPRK ensembles. `test/guiding-center-4d-poincare.jl` moves
+  `VPRKpSymmetric(VPRKGauss(2))` back into the passing test loop across all four
+  `(kind, geometry)` combinations (removing `@test_broken`), which fixes the four `Unexpected Pass`
+  CI failures on 0.21.2+ and keeps the `Downgrade` job green at the new lower bounds; `K6` is
+  removed from `KNOWN_ISSUES.md`.
+
 ### Changed
 
 - **The gallery runs on GeometricIntegrators 0.21 and GeometricIntegratorsBase 0.8, and

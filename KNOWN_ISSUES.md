@@ -27,21 +27,6 @@
 - **kind:** docs
 - **found:** 2026-10-04
 
-### K6 · The ensemble of a projected method throws a `MethodError` for `caches`.
-
-- **location:** `src/guiding-center-4d-poincare.jl` `function _integrate_ensemble(`
-- **evidence:** on GeometricIntegrators 0.21.1 and GeometricIntegratorsBase 0.8.1,
-  `integrate(ensemble, VPRKpSymmetric(VPRKGauss(2)))` throws `MethodError: no method matching
-  caches(::GeometricIntegrators.Integrators.ProjectionIntegrator…)` in GeometricIntegratorsBase
-  0.8.1 `src/integrator.jl:236`: GeometricIntegrators' `caches(::ProjectionIntegrator)` does not
-  extend GeometricIntegratorsBase's `caches` (GeometricIntegrators issue #317).
-  `_integrate_ensemble` catches it, so each projected run of the four pages
-  `weave/guiding-center-4d-poincare-{1st,2nd}-{tokamak,symmetric}-vprk-gauss.jmd` reports this
-  error in place of a result. `test/guiding-center-4d-poincare.jl` marks the `VPRKpSymmetric`
-  testset `@test_broken`.
-- **kind:** upstream
-- **found:** 2026-12-13
-
 ### K7 · The Poincaré pages do not report a member whose run GeometricIntegratorsBase ends early.
 
 - **location:** `src/guiding-center-4d-poincare.jl` `function _integrate_ensemble(`
