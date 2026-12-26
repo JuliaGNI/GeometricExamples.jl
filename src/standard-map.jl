@@ -36,7 +36,7 @@ one, which has the suffix `SymplecticEulerBRK`. It is the better fit here: it as
 *separable* Hamiltonian, which is exactly what this problem is — `v = v(p)` and `f = f(θ)`
 above — and under that assumption the two substeps decouple and are taken explicitly, with no
 nonlinear solve at all. The map it produces is the same one, so the identity above is
-unaffected; `test/runtests.jl` pins it against the closed form.
+unaffected; `test/standard-map.jl` pins it against the closed form.
 
 The map is not a `GeometricProblems` problem, so it lives here. It would fit
 `GeometricProblems.jl` well, but that package collects *flows*, not maps, and the identity
