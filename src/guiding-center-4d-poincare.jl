@@ -44,8 +44,9 @@ const GEOMETRIES = (
 #
 # Neither reduction changes what the figures show, because what limits these runs is the
 # integrator and not the quadrature on the advected loop or surface. Measured over the interval
-# below, the first invariant of the tokamak loop comes out as -0.18748739226999156 at 100, 200,
-# 400 and 800 sample points alike, and the second to ten digits at 45, 105, 231 and 435 — while
+# below, the first invariant of the tokamak loop comes out as -0.17184534083074765 (to 15
+# digits) at 100, 200, 400 and 800 sample points alike, and the second to ten digits at 45, 105,
+# 231 and 435 — while
 # the drift spans six orders of magnitude between the methods and their time steps, which is
 # what the four curves of every `_invariant` figure are there to show: `VPRKGauss(2)` loses
 # 3E-1 of the invariant at `Δt = 10` and 3E-3 at `Δt = 1`, its symmetric projection 3E-5 and

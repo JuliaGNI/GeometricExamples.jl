@@ -69,7 +69,7 @@ the standard map against its closed form:
 julia --project -e 'using Pkg; Pkg.test()'
 ```
 
-`julia --project test/test_scripts.jl` additionally exercises the whole weave path — the run
+`julia --project scripts/test_scripts.jl` additionally exercises the whole weave path — the run
 drivers, the crash reporting and the CairoMakie stack — in a temporary directory.
 
 ## Status
